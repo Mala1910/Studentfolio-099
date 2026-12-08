@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ session['csrf'] }}">
+<title>Dashboard - StudentFolio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="logo" href="/dashboard">Student<span>Folio</span></a>
+    <div id="nav"></div>
+    <a class="btn btn-sm btn-block" href="/assistant" style="margin-top:.8rem">✨ AI Assistant</a>
+    <div class="foot">
+      <div class="muted" style="overflow:hidden;text-overflow:ellipsis">{{ user.email }}</div>
+      <form method="post" action="/logout" style="margin-top:.6rem">
+        <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+        <button class="btn btn-sm btn-block">Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">
+    <button class="btn menu-btn btn-sm" id="menu" style="margin-bottom:1rem" aria-label="Open menu">☰ Menu</button>
+    <div id="view" aria-live="polite"><p class="muted">Loading your dashboard…</p></div>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status"></div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

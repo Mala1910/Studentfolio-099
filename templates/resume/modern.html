@@ -1,0 +1,53 @@
+<style>
+  .rm{display:grid;grid-template-columns:68mm 1fr;min-height:297mm;font-size:10.2pt;line-height:1.45}
+  .rm aside{background:#1f2540;color:#e8ebff;padding:12mm 7mm}
+  .rm main{padding:12mm 9mm}
+  .rm .ph{width:34mm;height:34mm;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6mm;border:3px solid #6366f1}
+  .rm .ini{width:34mm;height:34mm;border-radius:50%;display:grid;place-items:center;margin:0 auto 6mm;background:#6366f1;font-size:30pt;font-weight:800;color:#fff}
+  .rm aside h3{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#a5b4fc;margin:6mm 0 2mm;border-bottom:1px solid #3a4270;padding-bottom:1.5mm}
+  .rm aside p,.rm aside li{margin:0 0 1.6mm;font-size:9.2pt;word-break:break-word}
+  .rm aside ul{list-style:none;padding:0;margin:0}
+  .rm aside a{color:#e8ebff;text-decoration:none}
+  .rm .lvl{display:block;height:3px;border-radius:2px;background:#3a4270;margin-top:1mm}
+  .rm .lvl i{display:block;height:100%;background:#818cf8;border-radius:2px}
+  .rm .cert small{display:block;color:#a5b4fc}
+  .rm h1{font-size:24pt;margin:0;letter-spacing:-.01em;color:#1f2540}
+  .rm .hd{color:#6366f1;font-weight:600;font-size:11.5pt;margin:1mm 0 4mm}
+  .rm h2{font-size:10pt;letter-spacing:.14em;text-transform:uppercase;color:#1f2540;border-bottom:2px solid #6366f1;padding-bottom:1mm;margin:6mm 0 3mm}
+  .rm .e{margin-bottom:3.4mm;break-inside:avoid}
+  .rm .e .t{display:flex;justify-content:space-between;gap:4mm;font-weight:700}
+  .rm .e .t span:last-child{font-weight:500;color:#667085;font-size:9pt;white-space:nowrap}
+  .rm .e .s{color:#4b5565;font-size:9.4pt}
+  .rm ul.b{margin:1mm 0 0;padding-left:4.5mm}.rm ul.b li{margin-bottom:.8mm}
+  .rm .tech{color:#6366f1;font-size:9pt;font-weight:600}
+</style>
+<div class="rm">
+  <aside>
+    {% if v.p.photo %}<img class="ph" src="/files/photo/{{ v.p.user_id }}" alt="">{% else %}<div class="ini">{{ (v.p.full_name or '?')[0]|upper }}</div>{% endif %}
+    <h3>Contact</h3>
+    <p>{{ v.email }}</p>
+    {% if v.p.phone %}<p>{{ v.p.phone }}</p>{% endif %}
+    {% if v.p.location %}<p>{{ v.p.location }}</p>{% endif %}
+    {% for key in ['linkedin','github','website'] %}{% if v.p[key] %}<p><a href="{{ v.p[key] }}">{{ v.p[key]|replace('https://','')|replace('http://','')|trim('/') }}</a></p>{% endif %}{% endfor %}
+    {% if v.skills %}<h3>Skills</h3>
+    <ul>{% for s in v.skills %}<li>{{ s.name }}<span class="lvl"><i style="width:{{ s.level * 20 }}%"></i></span></li>{% endfor %}</ul>{% endif %}
+    {% if v.certs %}<h3>Certifications</h3>
+    <ul>{% for c in v.certs %}<li class="cert">{{ c.title }}{% if c.status == 'verified' %} ✓{% endif %}<small>{{ [c.issuer, c.issue_date[:4]]|select|join(' · ') }}</small></li>{% endfor %}</ul>{% endif %}
+  </aside>
+  <main>
+    <h1>{{ v.p.full_name }}</h1>
+    {% if v.p.headline %}<div class="hd">{{ v.p.headline }}</div>{% endif %}
+    <h2>Profile</h2><p style="margin:0">{{ v.summary }}</p>
+    {% if v.exp %}<h2>Experience</h2>
+    {% for x in v.exp %}<div class="e"><div class="t"><span>{{ x.role }}{% if x.role and x.company %} · {% endif %}{{ x.company }}</span><span>{{ [x.start, x.end]|select|join(' - ') }}</span></div>
+      <ul class="b">{% for b in x.description|bullets %}<li>{{ b }}</li>{% endfor %}</ul></div>{% endfor %}{% endif %}
+    {% if v.projects %}<h2>Projects</h2>
+    {% for x in v.projects %}<div class="e"><div class="t"><span>{{ x.title }}</span><span>{{ x.link|replace('https://','')|replace('http://','')|trim('/') }}</span></div>
+      {% if x.tech %}<div class="tech">{{ x.tech }}</div>{% endif %}
+      <ul class="b">{% for b in x.description|bullets %}<li>{{ b }}</li>{% endfor %}</ul></div>{% endfor %}{% endif %}
+    {% if v.edu %}<h2>Education</h2>
+    {% for x in v.edu %}<div class="e"><div class="t"><span>{{ x.degree }}{% if x.field %}, {{ x.field }}{% endif %}</span><span>{{ [x.start_year, x.end_year]|select|join(' - ') }}</span></div>
+      <div class="s">{{ x.institution }}{% if x.grade %} · {{ x.grade }}{% endif %}</div></div>{% endfor %}{% endif %}
+    {% if v.ach %}<h2>Achievements</h2><ul class="b">{% for a in v.ach %}<li>{{ a.text }}</li>{% endfor %}</ul>{% endif %}
+  </main>
+</div>

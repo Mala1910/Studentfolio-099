@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ session['csrf'] }}">
+<title>Admin - StudentFolio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="/admin">Student<span>Folio</span> <span class="badge b-brand">Admin</span></a>
+  <div style="display:flex;gap:.6rem;align-items:center"><a class="btn btn-sm" href="/admin/activity">Student activity</a>
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session['csrf'] }}"><button class="btn btn-sm">Sign out</button></form></div>
+</div>
+<main class="main" style="margin:auto">
+  <div class="stats" id="stats"></div>
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="head" style="margin-bottom:.6rem"><h3 style="margin:0">Certificate review</h3>
+      <div class="chips" id="filters">
+        <button class="chip on" data-s="pending">Pending</button>
+        <button class="chip" data-s="verified">Verified</button>
+        <button class="chip" data-s="rejected">Rejected</button></div></div>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Student</th><th>Certificate</th><th>File</th><th></th></tr></thead><tbody id="certs"></tbody></table></div>
+  </div>
+  <div class="card"><h3>Students</h3>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Complete</th><th>Certs</th><th>Visits</th><th>Last login</th><th>Quizzes</th><th>Portfolio</th></tr></thead><tbody id="students"></tbody></table></div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CSRF = $('meta[name=csrf]').content;
+let status = 'pending';
+async function api(method, url, body) {
+  const r = await fetch(url, {method, headers: {'X-CSRF-Token': CSRF, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Failed');
+  return d;
+}
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); setTimeout(() => t.className = '', 2500); }
+async function loadOverview() {
+  const d = await api('GET', '/api/admin/overview'), c = d.counts;
+  $('#stats').innerHTML = [['Students', d.students.length], ['Pending certificates', c.pending || 0], ['Verified', c.verified || 0], ['Rejected', c.rejected || 0]]
+    .map(([l, n]) => `<div class="card stat"><span class="muted">${l}</span><b>${n}</b></div>`).join('');
+  $('#students').innerHTML = d.students.map(s => `<tr><td>${esc(s.full_name)}</td><td>${esc(s.email)}</td>
+    <td><div class="progress" style="width:90px"><i style="width:${s.completeness}%"></i></div> ${s.completeness}%</td><td>${s.certs}</td><td>${s.views}</td>
+    <td>${s.last_login ? new Date(s.last_login * 1000).toLocaleString() : '<span class="muted">never</span>'}</td><td>${s.quizzes}</td>
+    <td>${s.is_public ? `<a href="/u/${esc(s.slug)}" target="_blank" rel="noopener">/u/${esc(s.slug)}</a>` : '<span class="muted">private</span>'}</td></tr>`).join('')
+    || '<tr><td colspan=8 class="muted">No students yet.</td></tr>';
+}
+async function loadCerts() {
+  const d = await api('GET', '/api/admin/certificates?status=' + status);
+  $('#certs').innerHTML = d.certificates.map(c => `<tr>
+    <td><b>${esc(c.full_name)}</b><div class="muted">${esc(c.email)}</div></td>
+    <td>${esc(c.title)}<div class="muted">${esc([c.issuer, c.issue_date].filter(Boolean).join(' · '))}</div>
+      ${c.credential_url ? `<a href="${esc(c.credential_url)}" target="_blank" rel="noopener">credential link</a>` : ''}${c.admin_note ? `<div class="muted">Note: ${esc(c.admin_note)}</div>` : ''}</td>
+    <td><a href="/files/certificate/${c.id}" target="_blank" rel="noopener">Open file</a></td>
+    <td style="white-space:nowrap">${status !== 'verified' ? `<button class="btn btn-sm" data-r="verified" data-id="${c.id}">✓ Verify</button> ` : ''}
+      ${status !== 'rejected' ? `<button class="btn btn-sm btn-danger" data-r="rejected" data-id="${c.id}">Reject</button>` : ''}</td></tr>`).join('')
+    || `<tr><td colspan=4 class="muted" style="text-align:center;padding:1.5rem">No ${status} certificates.</td></tr>`;
+}
+document.addEventListener('click', async e => {
+  const f = e.target.closest('#filters .chip');
+  if (f) { status = f.dataset.s; document.querySelectorAll('#filters .chip').forEach(x => x.classList.toggle('on', x === f)); return loadCerts(); }
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  let note = '';
+  if (b.dataset.r === 'rejected') { note = prompt('Reason for rejecting (shown to the student):') ; if (note === null) return; }
+  try { await api('POST', `/api/admin/certificates/${b.dataset.id}/review`, {status: b.dataset.r, note}); toast('Updated ✓'); loadCerts(); loadOverview(); }
+  catch (ex) { toast(ex.message, true); }
+});
+loadOverview(); loadCerts();
+</script>
+</body>
+</html>

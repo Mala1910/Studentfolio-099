@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Create account' if mode == 'register' else 'Sign in' }} - StudentFolio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="auth">
+  <div class="card">
+    <a class="logo" href="/">Student<span>Folio</span></a>
+    <h2 style="margin-top:1rem">{{ 'Create your student account' if mode == 'register' else 'Welcome back' }}</h2>
+    <p class="muted" style="margin-top:-.2rem">{{ 'Your dashboard, resume and portfolio start here.' if mode == 'register' else 'Sign in to open your dashboard.' }}</p>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" autocomplete="on">
+      <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+      {% if mode == 'register' %}
+      <div class="field"><label for="name">Full name</label>
+        <input class="input" id="name" name="name" value="{{ name or '' }}" required maxlength="80" autocomplete="name"></div>
+      {% endif %}
+      <div class="field"><label for="email">Email</label>
+        <input class="input" id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email"></div>
+      <div class="field"><label for="password">Password</label>
+        <input class="input" id="password" type="password" name="password" required minlength="{{ 8 if mode == 'register' else 1 }}"
+               autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+        {% if mode == 'register' %}<div class="hint">At least 8 characters, with letters and numbers.</div>{% endif %}</div>
+      <button class="btn btn-primary btn-block">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+    </form>
+    <p class="muted" style="text-align:center;margin:1.2rem 0 0">
+      {% if mode == 'register' %}Already registered? <a href="/login">Sign in</a>
+      {% else %}New here? <a href="/register">Create an account</a>{% endif %}
+    </p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ session['csrf'] }}">
+<title>AI Assistant · StudentFolio</title>
+<link rel="stylesheet" href="/static/assistant.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>AI Assistant</h1>
+      <p class="sub">Tell me your skills, prove them with a quiz, and find jobs that fit.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="/dashboard">← Dashboard</a>
+      <a class="btn" id="open-resume" href="/dashboard">Resume</a>
+      <a class="btn" id="open-portfolio" href="/dashboard">Portfolio</a>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-voice" aria-selected="true" aria-controls="p-voice">🎙 Voice assistant</button>
+    <button class="tab" role="tab" id="t-skills" aria-selected="false" aria-controls="p-skills">Update skills</button>
+    <button class="tab" role="tab" id="t-quiz" aria-selected="false" aria-controls="p-quiz">Skill test</button>
+    <button class="tab" role="tab" id="t-jobs" aria-selected="false" aria-controls="p-jobs">Job matches</button>
+  </div>
+
+  <!-- ============ 0. voice assistant -->
+  <section id="p-voice" role="tabpanel" aria-labelledby="t-voice">
+    <div class="card voice">
+      <button class="orb" id="v-mic" type="button" aria-pressed="false" aria-label="Start the voice assistant">🎤</button>
+      <p class="vstatus" id="v-status" role="status" aria-live="polite">Tap the microphone to talk</p>
+      <div class="row" style="justify-content:center">
+        <select id="v-lang" style="max-width:190px" aria-label="Language">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ta-IN">தமிழ் (Tamil)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="v-hands" checked> Hands-free (keep listening)</label>
+        <label class="chk"><input type="checkbox" id="v-speak" checked> Speak replies</label>
+      </div>
+      <div class="chips" style="justify-content:center;margin-top:12px">
+        <button class="btn small" type="button" data-say="I know Python well and a bit of Docker">“I know Python well…”</button>
+        <button class="btn small" type="button" data-say="Test me on Python">“Test me on Python”</button>
+        <button class="btn small" type="button" data-say="Suggest jobs for me">“Suggest jobs”</button>
+        <button class="btn small" type="button" data-say="What are my skills">“What are my skills?”</button>
+      </div>
+      <div class="vlog" id="v-log" aria-live="polite" aria-label="Conversation"></div>
+      <form id="v-form" class="row">
+        <input type="text" id="v-text" class="grow" maxlength="400" placeholder="Or type a command here" aria-label="Type a command">
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <p class="hint" style="margin:10px 0 0">Your browser turns speech into text with its own speech service; only the text reaches StudentFolio. Nothing is saved to your resume until you say yes.</p>
+    </div>
+    <div id="v-extra"></div>
+  </section>
+
+  <!-- ============ 1. skills by typing or voice -->
+  <section id="p-skills" role="tabpanel" aria-labelledby="t-skills" hidden>
+    <div class="card">
+      <h2>What can you do?</h2>
+      <p class="hint">Type it or tap the microphone. Example: “I know Python well, a bit of Docker, and I’m learning React.”
+        You review what I understood before anything is saved.</p>
+      <label class="sr" for="say">Describe your skills</label>
+      <textarea id="say" maxlength="1000" placeholder="I know Python well and a bit of Docker…"></textarea>
+      <div class="row">
+        <button class="btn mic" id="mic" type="button" aria-label="Speak your skills" title="Speak">🎤</button>
+        <select id="lang" class="grow" style="max-width:190px" aria-label="Speech language">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ta-IN">தமிழ் (Tamil)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+        </select>
+        <span class="grow"></span>
+        <button class="btn primary" id="analyze" type="button">Understand my skills</button>
+      </div>
+      <div id="voice-note" class="hint" style="margin-top:8px"></div>
+      <div id="parse-msg"></div>
+      <ul class="found" id="found"></ul>
+      <div class="row" id="apply-row" hidden>
+        <button class="btn primary" id="apply" type="button">Save to my resume &amp; portfolio</button>
+        <span class="hint" style="margin:0">Tick only what is right. Levels: 1 beginner → 5 expert.</span>
+      </div>
+      <div id="apply-msg"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2. quiz -->
+  <section id="p-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+    <div id="quiz-pick">
+      <div class="card">
+        <h2>Test a skill you listed</h2>
+        <p class="hint">5 questions, about 3 minutes. Score 60% or more to pass.</p>
+        <div class="grid" id="skill-picks"></div>
+      </div>
+      <div class="card">
+        <h2>Test from a certificate</h2>
+        <p class="hint">Questions are based on the course or exam named on the certificate.</p>
+        <div class="grid" id="cert-picks"></div>
+      </div>
+      <div class="card">
+        <h2>Test any other topic</h2>
+        <div class="row" style="margin-top:0">
+          <select id="topic" class="grow" aria-label="Built-in quiz topic">
+            {% for t in topics %}<option>{{ t }}</option>{% endfor %}
+          </select>
+          <button class="btn primary" id="topic-go" type="button">Start</button>
+        </div>
+      </div>
+      <div id="pick-msg"></div>
+    </div>
+    <div id="quiz-run" hidden></div>
+  </section>
+
+  <!-- ============ 3. jobs -->
+  <section id="p-jobs" role="tabpanel" aria-labelledby="t-jobs" hidden>
+    <div class="card">
+      <h2>Roles that match your skills</h2>
+      <p class="hint">Each button opens that site’s own search in a new tab, so you always see live listings.</p>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="loc" class="grow" placeholder="City (e.g. Coimbatore)" aria-label="Job location" maxlength="60">
+        <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" id="entry" checked> Entry-level / fresher</label>
+        <button class="btn primary" id="jobs-go" type="button">Find jobs</button>
+      </div>
+    </div>
+    <div id="jobs-out"></div>
+  </section>
+</div>
+<script src="/static/voice.js"></script>
+<script src="/static/assistant.js"></script>
+</body>
+</html>

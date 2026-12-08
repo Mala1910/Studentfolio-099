@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ v.p.full_name }}{% if v.p.headline %} - {{ v.p.headline }}{% endif %}</title>
+<meta name="description" content="{{ v.summary[:160] }}">
+<meta property="og:title" content="{{ v.p.full_name }} - Portfolio">
+<meta property="og:description" content="{{ v.summary[:160] }}">
+<style>
+  :root{--radius:18px}
+  [data-theme=aurora]{--bg:#0b0d1a;--bg2:#121530;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--ink:#eef0ff;--muted:#a3a9c7;--a:#7c83ff;--b:#c084fc;--glow:radial-gradient(60rem 30rem at 15% -10%,rgba(124,131,255,.28),transparent),radial-gradient(40rem 25rem at 100% 10%,rgba(192,132,252,.2),transparent)}
+  [data-theme=clean]{--bg:#fafafa;--bg2:#fff;--card:#fff;--line:#e8e8ee;--ink:#14161f;--muted:#5f6577;--a:#2563eb;--b:#0ea5e9;--glow:none}
+  [data-theme=sunset]{--bg:#fff7f0;--bg2:#fff;--card:#fff;--line:#f3dfd0;--ink:#2a1a14;--muted:#7a5f52;--a:#f97316;--b:#e11d48;--glow:radial-gradient(50rem 24rem at 90% -10%,rgba(249,115,22,.18),transparent),radial-gradient(40rem 20rem at 0% 0%,rgba(225,29,72,.12),transparent)}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);background-image:var(--glow);background-repeat:no-repeat;color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--a)}
+  .wrap{max-width:1040px;margin:auto;padding:0 1.3rem}
+  nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:1.2rem;align-items:center;height:58px;overflow-x:auto;white-space:nowrap}
+  nav b{margin-right:auto;font-weight:800}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:var(--ink)}
+  .hero{display:grid;grid-template-columns:1fr auto;gap:2.5rem;align-items:center;padding:5.5rem 0 3.5rem}
+  .hero .hi{color:var(--a);font-weight:700;letter-spacing:.04em}
+  .hero h1{font-size:clamp(2.4rem,6.5vw,4.4rem);line-height:1.05;margin:.3rem 0 .8rem;letter-spacing:-.035em}
+  .hero h1 span{background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:1.1rem;max-width:620px}
+  .avatar{width:min(240px,60vw);aspect-ratio:1;border-radius:32% 68% 55% 45%/45% 40% 60% 55%;object-fit:cover;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.25);background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font-size:5rem;font-weight:800;color:#fff}
+  .cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.6rem}
+  .btn{display:inline-block;padding:.7rem 1.2rem;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+  .btn.p{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;border-color:transparent}
+  .btn:hover{transform:translateY(-1px)}
+  section{padding:3rem 0}
+  h2{font-size:1.9rem;letter-spacing:-.02em;margin:0 0 1.4rem}
+  h2::after{content:"";display:block;width:46px;height:4px;border-radius:4px;margin-top:.5rem;background:linear-gradient(90deg,var(--a),var(--b))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem}
+  .grid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .card h3{margin:0 0 .25rem;font-size:1.12rem}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;margin:.15rem .25rem .15rem 0;padding:.1rem .65rem;border-radius:99px;font-size:.8rem;font-weight:600;background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a)}
+  .skill{margin-bottom:.9rem}.skill .row{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
+  .bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:.3rem}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px}
+  .tl{border-left:2px solid var(--line);margin-left:.4rem;padding-left:1.4rem}
+  .tl .it{position:relative;margin-bottom:1.5rem}
+  .tl .it::before{content:"";position:absolute;left:-1.95rem;top:.5rem;width:12px;height:12px;border-radius:50%;background:var(--a);box-shadow:0 0 0 4px var(--bg)}
+  ul.pts{margin:.4rem 0 0;padding-left:1.1rem;color:var(--muted)}
+  .ok{color:#10b981;font-weight:700;font-size:.82rem}.pend{color:var(--muted);font-size:.82rem}
+  .two{display:grid;gap:2rem;grid-template-columns:1fr 1fr}
+  footer{padding:2.5rem 0 4rem;text-align:center;color:var(--muted);border-top:1px solid var(--line);font-size:.9rem}
+  .preview{background:#f59e0b;color:#111;text-align:center;font-weight:700;padding:.4rem}
+  @media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:3rem}.avatar{order:-1;width:140px;font-size:3rem}.two{grid-template-columns:1fr}}
+  @media print{nav,.cta{display:none}}
+</style>
+</head>
+<body>
+{% if preview %}<div class="preview">Preview - your portfolio is private. Only you can see this.</div>{% endif %}
+<nav><div class="wrap"><b>{{ v.p.full_name.split(' ')[0] }}.</b>
+  <a href="#about">About</a>{% if v.skills %}<a href="#skills">Skills</a>{% endif %}{% if v.projects %}<a href="#projects">Projects</a>{% endif %}
+  {% if v.exp %}<a href="#experience">Experience</a>{% endif %}{% if v.certs %}<a href="#certs">Certificates</a>{% endif %}<a href="#contact">Contact</a></div></nav>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="hi">Hello, I'm</div>
+      <h1><span>{{ v.p.full_name }}</span></h1>
+      {% if v.p.headline %}<p style="font-size:1.3rem;color:var(--ink);margin:0 0 .6rem;font-weight:600">{{ v.p.headline }}</p>{% endif %}
+      <p>{{ v.summary }}</p>
+      <div class="cta">
+        <a class="btn p" href="/u/{{ slug }}/resume/{{ v.p.resume_template }}">Download resume</a>
+        {% if v.p.github %}<a class="btn" href="{{ v.p.github }}" rel="noopener">GitHub</a>{% endif %}
+        {% if v.p.linkedin %}<a class="btn" href="{{ v.p.linkedin }}" rel="noopener">LinkedIn</a>{% endif %}
+      </div>
+    </div>
+    {% if v.p.photo %}<img class="avatar" src="/files/photo/{{ v.p.user_id }}" alt="{{ v.p.full_name }}">{% else %}<div class="avatar" aria-hidden="true">{{ v.p.full_name[0]|upper }}</div>{% endif %}
+  </header>
+
+  <section id="about"><div class="two">
+    {% if v.edu %}<div><h2>Education</h2>
+      {% for x in v.edu %}<div class="card" style="margin-bottom:1rem"><h3>{{ x.degree }}{% if x.field %} · {{ x.field }}{% endif %}</h3>
+        <div>{{ x.institution }}</div><div class="muted">{{ [x.start_year, x.end_year]|select|join(' - ') }}{% if x.grade %} · {{ x.grade }}{% endif %}</div></div>{% endfor %}</div>{% endif %}
+    {% if v.ach %}<div><h2>Achievements</h2>
+      {% for a in v.ach %}<div class="card" style="margin-bottom:1rem">🏆 {{ a.text }}</div>{% endfor %}</div>{% endif %}
+  </div></section>
+
+  {% if v.skills %}<section id="skills"><h2>Skills</h2><div class="grid">
+    {% for cat, items in v.skills|groupby('category') %}<div class="card"><h3 style="margin-bottom:.9rem">{{ cat }}</h3>
+      {% for s in items %}<div class="skill"><div class="row"><span>{{ s.name }}{% if s.tested %} <span class="ok" title="Passed a skill quiz">✓ Tested {{ s.tested }}%</span>{% endif %}</span><span class="muted">{{ ['','Beginner','Basic','Intermediate','Advanced','Expert'][s.level] }}</span></div><div class="bar"><i style="width:{{ s.level * 20 }}%"></i></div></div>{% endfor %}</div>{% endfor %}
+  </div></section>{% endif %}
+
+  {% if v.projects %}<section id="projects"><h2>Projects</h2><div class="grid">
+    {% for x in v.projects %}<article class="card"><h3>{{ x.title }}</h3>
+      <div>{% for t in x.tech|csv %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+      <ul class="pts">{% for b in x.description|bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+      {% if x.link %}<p style="margin:.9rem 0 0"><a href="{{ x.link }}" rel="noopener" target="_blank">View project →</a></p>{% endif %}</article>{% endfor %}
+  </div></section>{% endif %}
+
+  {% if v.exp %}<section id="experience"><h2>Experience</h2><div class="tl">
+    {% for x in v.exp %}<div class="it"><h3 style="margin:0">{{ x.role }}{% if x.role and x.company %} · {% endif %}{{ x.company }}</h3>
+      <div class="muted">{{ [x.start, x.end]|select|join(' - ') }}</div>
+      <ul class="pts">{% for b in x.description|bullets %}<li>{{ b }}</li>{% endfor %}</ul></div>{% endfor %}
+  </div></section>{% endif %}
+
+  {% if v.certs %}<section id="certs"><h2>Certificates</h2><div class="grid">
+    {% for c in v.certs %}<div class="card"><h3>{{ c.title }}</h3>
+      <div class="muted">{{ [c.issuer, c.issue_date]|select|join(' · ') }}</div>
+      <p style="margin:.7rem 0 0">{% if c.status == 'verified' %}<span class="ok">✓ Verified</span>{% else %}<span class="pend">Awaiting verification</span>{% endif %}
+        · <a href="/files/certificate/{{ c.id }}" target="_blank" rel="noopener">View</a>{% if c.credential_url %} · <a href="{{ c.credential_url }}" target="_blank" rel="noopener">Credential</a>{% endif %}</p></div>{% endfor %}
+  </div></section>{% endif %}
+
+  <section id="contact"><h2>Get in touch</h2><div class="card">
+    <p style="margin-top:0">Open to internships, projects and conversations.</p>
+    <div class="cta" style="margin-top:0"><a class="btn p" href="mailto:{{ v.email }}">{{ v.email }}</a>
+      {% if v.p.phone %}<a class="btn" href="tel:{{ v.p.phone|replace(' ','') }}">{{ v.p.phone }}</a>{% endif %}
+      {% if v.p.website %}<a class="btn" href="{{ v.p.website }}" rel="noopener">Website</a>{% endif %}</div>
+    {% if v.p.location %}<p class="muted" style="margin-bottom:0">📍 {{ v.p.location }}</p>{% endif %}
+  </div></section>
+</div>
+<footer>© {{ v.p.full_name }} · Built with StudentFolio</footer>
+</body>
+</html>

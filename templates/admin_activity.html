@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ session['csrf'] }}">
+<title>Student activity · StudentFolio admin</title>
+<link rel="stylesheet" href="/static/assistant.css">
+</head>
+<body>
+<div class="wrap" style="max-width:1100px">
+  <div class="top">
+    <div>
+      <h1>Student activity</h1>
+      <p class="sub">Live sign-ins, plus each student’s record. Updates every 8 seconds while this page is open.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="/admin">← Admin home</a>
+      <button class="btn" id="notify" type="button">Enable desktop alerts</button>
+      <button class="btn" id="mark" type="button">Mark all read</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <select id="kind" style="max-width:200px" aria-label="Event type">
+        <option value="">All events</option>
+        <option value="login">Sign-ins</option>
+        <option value="register">New registrations</option>
+        <option value="failed">Failed attempts</option>
+      </select>
+      <input type="search" id="find" class="grow" placeholder="Filter by name, email or IP" aria-label="Filter">
+    </div>
+    <div class="scroll" style="margin-top:10px">
+      <table>
+        <thead><tr><th>When</th><th>Student</th><th>Event</th><th>IP</th><th>Device</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="empty" class="empty" hidden>No activity yet.</div>
+  </div>
+</div>
+<div id="drawer" class="drawer" hidden role="dialog" aria-label="Student record"></div>
+<script src="/static/admin_activity.js"></script>
+</body>
+</html>
